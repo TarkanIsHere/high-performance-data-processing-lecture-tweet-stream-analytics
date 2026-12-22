@@ -1,0 +1,20 @@
+#!/bin/sh
+# Check the staged snapshot, including paths added with git add --force.
+set -eu
+
+ignored=$(git ls-files --cached --ignored --exclude-from=.gitignore --exclude='/local-only/')
+if [ -n "$ignored" ]; then
+  echo 'Commit blocked. Unstage private or ignored files.' >&2
+  printf '%s\n' "$ignored" >&2
+  exit 1
+fi
+
+# Keep matches private, showing only the filenames.
+pattern='[0-9]{8,}|[[:alnum:]._%+-]+@[[:alnum:].-]+[.][[:alpha:]]{2,}|/(Users|home)/[^/]+/|[A-Za-z]:\\Users\\|BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY'
+if git grep --cached -IlE "$pattern" -- . >&2; then
+  echo 'Commit blocked. Check the files above for IDs, email, home paths or keys.' >&2
+  exit 1
+else
+  result=$?
+  [ "$result" -eq 1 ] || exit "$result"
+fi

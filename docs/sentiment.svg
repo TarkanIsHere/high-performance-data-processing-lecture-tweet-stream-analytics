@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="418" viewBox="0 0 980 418" role="img" aria-labelledby="title desc">
+  <title id="title">Tweet sentiment by airline</title>
+  <desc id="desc">US Airways has the highest share of negative tweets. United has the most negative tweets by count.</desc>
+  <rect width="980" height="418" rx="16" fill="#101e32"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f1f5fc">
+    <text x="36" y="48" font-size="25" font-weight="bold">Sentiment by airline</text>
+    <text x="36" y="76" font-size="16" fill="#b8c7db">14,640 tweets · February 2015</text>
+    <circle cx="568" cy="48" r="6" fill="#ff987d"/><text x="582" y="54" font-size="17">Negative</text>
+    <circle cx="700" cy="48" r="6" fill="#9eb2cf"/><text x="714" y="54" font-size="17">Neutral</text>
+    <circle cx="832" cy="48" r="6" fill="#54dbc5"/><text x="846" y="54" font-size="17">Positive</text>
+    <path d="M36 98 H944" stroke="#3b5066"/>
+    <g font-size="14" fill="#b8c7db" font-weight="bold" letter-spacing="1">
+      <text x="36" y="126">AIRLINE</text><text x="218" y="126">SHARE OF TWEETS</text>
+      <text x="821" y="126" text-anchor="end">NEGATIVE</text><text x="944" y="126" text-anchor="end">TOTAL</text>
+    </g>
+    <g font-size="18"><text x="36" y="165">US Airways</text>
+      <rect x="218.00" y="150" width="375.56" height="19" rx="3" fill="#ff987d"/>
+      <rect x="595.56" y="150" width="61.57" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="659.12" y="150" width="42.88" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="165" text-anchor="end" font-weight="bold" fill="#ff987d">77.69%</text>
+      <text x="944" y="165" text-anchor="end">2,913</text>
+    </g>
+    <g font-size="18"><text x="36" y="209">American</text>
+      <rect x="218.00" y="194" width="343.26" height="19" rx="3" fill="#ff987d"/>
+      <rect x="563.26" y="194" width="79.56" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="644.81" y="194" width="57.19" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="209" text-anchor="end" font-weight="bold" fill="#ff987d">71.04%</text>
+      <text x="944" y="209" text-anchor="end">2,759</text>
+    </g>
+    <g font-size="18"><text x="36" y="253">United</text>
+      <rect x="218.00" y="238" width="332.81" height="19" rx="3" fill="#ff987d"/>
+      <rect x="552.81" y="238" width="86.63" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="641.44" y="238" width="60.56" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="253" text-anchor="end" font-weight="bold" fill="#ff987d">68.89%</text>
+      <text x="944" y="253" text-anchor="end">3,822</text>
+    </g>
+    <g font-size="18"><text x="36" y="297">Southwest</text>
+      <rect x="218.00" y="282" width="236.18" height="19" rx="3" fill="#ff987d"/>
+      <rect x="456.18" y="282" width="131.35" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="589.53" y="282" width="112.47" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="297" text-anchor="end" font-weight="bold" fill="#ff987d">49.01%</text>
+      <text x="944" y="297" text-anchor="end">2,420</text>
+    </g>
+    <g font-size="18"><text x="36" y="341">Delta</text>
+      <rect x="218.00" y="326" width="206.88" height="19" rx="3" fill="#ff987d"/>
+      <rect x="426.88" y="326" width="156.14" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="585.02" y="326" width="116.98" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="341" text-anchor="end" font-weight="bold" fill="#ff987d">42.98%</text>
+      <text x="944" y="341" text-anchor="end">2,222</text>
+    </g>
+    <g font-size="18"><text x="36" y="385">Virgin America</text>
+      <rect x="218.00" y="370" width="172.54" height="19" rx="3" fill="#ff987d"/>
+      <rect x="392.54" y="370" width="162.89" height="19" rx="3" fill="#9eb2cf"/>
+      <rect x="557.43" y="370" width="144.57" height="19" rx="3" fill="#54dbc5"/>
+      <text x="821" y="385" text-anchor="end" font-weight="bold" fill="#ff987d">35.91%</text>
+      <text x="944" y="385" text-anchor="end">504</text>
+    </g>
+  </g>
+</svg>

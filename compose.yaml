@@ -1,0 +1,203 @@
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:1.1.0-hadoop2.8-java8
+    container_name: namenode
+    volumes:
+      - ./local-only/hdfs/namenode:/hadoop/dfs/name
+    environment:
+      - CLUSTER_NAME=test
+    env_file:
+      - ./infra/hadoop-hive.env
+    ports:
+      - "127.0.0.1:50070:50070"
+    networks:
+      - twitter-network
+
+  datanode:
+    image: bde2020/hadoop-datanode:1.1.0-hadoop2.8-java8
+    depends_on:
+      - namenode
+    volumes:
+      - ./local-only/hdfs/datanode:/hadoop/dfs/data
+    env_file:
+      - ./infra/hadoop-hive.env
+    ports:
+      - "127.0.0.1:50075:50075"
+    networks:
+      - twitter-network
+
+  hive-server:
+    image: bde2020/hive:2.1.0-postgresql-metastore
+    container_name: hive-server
+    env_file:
+      - ./infra/hadoop-hive.env
+    environment:
+      - "HIVE_CORE_CONF_javax_jdo_option_ConnectionURL=jdbc:postgresql://hive-metastore/metastore"
+    ports:
+      - "127.0.0.1:10000:10000"
+    depends_on:
+      - hive-metastore
+    networks:
+      - twitter-network
+
+  hive-metastore:
+    image: bde2020/hive:2.1.0-postgresql-metastore
+    container_name: hive-metastore
+    env_file:
+      - ./infra/hadoop-hive.env
+    command: /opt/hive/bin/hive --service metastore
+    depends_on:
+      - hive-metastore-postgresql
+    networks:
+      - twitter-network
+
+  hive-metastore-postgresql:
+    image: bde2020/hive-metastore-postgresql:2.1.0
+    networks:
+      - twitter-network
+
+  spark-master:
+    image: bde2020/spark-master:2.1.0-hadoop2.8-hive-java8
+    container_name: spark-master
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:7077:7077"
+    env_file:
+      - ./infra/hadoop-hive.env
+    networks:
+      - twitter-network
+
+  spark-worker:
+    image: bde2020/spark-worker:2.1.0-hadoop2.8-hive-java8
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+    ports:
+      - "127.0.0.1:8081:8081"
+    env_file:
+      - ./infra/hadoop-hive.env
+    networks:
+      - twitter-network
+
+  spark-notebook:
+    image: bde2020/spark-notebook:2.1.0-hadoop2.8-hive
+    container_name: spark-notebook
+    env_file:
+      - ./infra/hadoop-hive.env
+    ports:
+      - "127.0.0.1:9001:9001"
+    networks:
+      - twitter-network
+
+  hue:
+    image: bde2020/hdfs-filebrowser:3.11
+    ports:
+      - "127.0.0.1:8088:8088"
+    environment:
+      - NAMENODE_HOST=namenode
+    networks:
+      - twitter-network
+
+  # Kafka services
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "127.0.0.1:2181:2181"
+    networks:
+      - twitter-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "127.0.0.1:9092:9092"
+      - "127.0.0.1:29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - twitter-network
+
+  # Flink services
+  flink-jobmanager:
+    image: flink:1.17.1-scala_2.12-java11
+    container_name: flink-jobmanager
+    ports:
+      - "127.0.0.1:8083:8081"
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+    volumes:
+      - ./src/streaming:/opt/flink/jobs
+      - ./infra/flink/jobmanager.sh:/setup.sh:ro
+    networks:
+      - twitter-network
+    entrypoint: /bin/bash
+    command: /setup.sh
+
+  flink-taskmanager:
+    image: flink:1.17.1-scala_2.12-java11
+    container_name: flink-taskmanager
+    depends_on:
+      - flink-jobmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 2
+    volumes:
+      - ./src/streaming:/opt/flink/jobs
+      - ./infra/flink/taskmanager.sh:/setup.sh:ro
+    networks:
+      - twitter-network
+    entrypoint: /bin/bash
+    command: /setup.sh
+
+  # Kafka Producer container
+  kafka-producer:
+    build: ./src/producer
+    container_name: kafka-producer
+    depends_on:
+      - kafka
+    volumes:
+      - ./local-only/Tweets.csv:/app/Tweets.csv:ro
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - TWEETS_FILE=/app/Tweets.csv
+    networks:
+      - twitter-network
+    restart: on-failure
+
+  # Flink Job Submitter - submits the PyFlink job to Flink cluster
+  flink-job-submitter:
+    image: flink:1.17.1-scala_2.12-java11
+    container_name: flink-job-submitter
+    depends_on:
+      - flink-jobmanager
+      - flink-taskmanager
+      - kafka
+      - namenode
+    volumes:
+      - ./src/streaming:/opt/flink/userjobs:ro
+      - ./infra/flink/submit.sh:/submit.sh:ro
+    networks:
+      - twitter-network
+    entrypoint: /bin/bash
+    command: /submit.sh
+    restart: on-failure
+
+networks:
+  twitter-network:
+    driver: bridge

@@ -1,0 +1,44 @@
+# Keep submissions, earlier versions, datasets and runtime storage local.
+/local-only/
+/DataPART2/
+*.[pP][dD][fF]
+*.[pP][aA][gG][eE][sS]
+*.[dD][oO][cC]*
+*.[pP][pP][tT]*
+*.[xX][lL][sS]*
+*.[cC][sS][vV]
+*.[zZ][iI][pP]
+*.7z
+*.rar
+*.bundle
+*.tar*
+*.parquet
+*.avro
+*.jar
+*[Rr][Aa][Pp][Oo][Rr]*
+*[Rr][Ee][Pp][Oo][Rr][Tt]*
+*[Ss][Uu][Nn][Uu][Mm]*
+*[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*
+
+# Private settings and credentials
+.env
+.env.*
+*.env
+!/infra/hadoop-hive.env
+*.pem
+*.key
+*.p12
+*.jks
+*.log
+
+# Python, editors and OS files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
